@@ -497,7 +497,10 @@ def evaluate(before: dict, after: dict, ctx=None) -> list[Result]:
             st, msg = "skip", "Web nemá GA4 ani GTM."
     elif ga4_after:
         judged = [judge_after_hit(h)["hit_sent"] for h in ga4_after]
-        st, msg = _worst(judged) if any(j[0] != "pass" for j in judged) else judged[-1]
+        # Hit odeslaný z fronty těsně po kliknutí může nést ještě stav denied. Rozhoduje,
+        # jestli po souhlasu odešel aspoň jeden hit s granted.
+        granted = [j for j in judged if j[0] == "pass"]
+        st, msg = granted[-1] if granted else _worst(judged)
         hs_hits = ga4_after
     else:
         hs_hits = []

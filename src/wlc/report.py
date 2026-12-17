@@ -19,6 +19,10 @@ def _line(x: Result) -> str:
     if x.evidence and x.status in ("fail", "warn"):
         ev = x.evidence if isinstance(x.evidence, str) else ", ".join(map(str, x.evidence))[:300]
         s += f" Důkaz: `{ev[:300]}`"
+    for item in (x.data.get("items") or [])[1:8]:
+        s += f"\n  - {item.get('msg', '')}"
+    if x.data.get("count", 0) > 8:
+        s += f"\n  - … a dalších {x.data['count'] - 8}. Celý seznam je v `results.json` a `links.csv`."
     if x.fix and x.status in ("fail", "warn"):
         s += f"\n  - Oprava: {x.fix}"
     return s

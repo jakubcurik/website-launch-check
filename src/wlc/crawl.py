@@ -90,7 +90,7 @@ PLACEHOLDER_PATTERNS = [
     ("TODO", re.compile(r"\bTODO\b")),
     ("XXX", re.compile(r"\bXXX\b")),
     ("test test", re.compile(r"\btest\s+test\b", re.I)),
-    ("doplnit", re.compile(r"\bdoplnit\b", re.I)),
+    ("[doplnit]", re.compile(r"\[\s*doplnit[^\]]*\]|(?-i:\bDOPLNIT\b)|\bdoplnit\s+(?:text|obsah|popis|údaje)\b", re.I)),
     ("example.com", re.compile(r"\bexample\.(?:com|org|net)\b", re.I)),
 ]
 TEST_EMAIL_DOMAINS = {"example.com", "example.org", "example.net", "test.com", "test.cz", "mailinator.com",
@@ -499,6 +499,8 @@ class _Crawler:
 
     def route_resource(self, u: str, kind: str):
         if not self.cfg.check_resources or u in self.enq_res or u in self.enq_pages:
+            return None
+        if "/cdn-cgi/" in u:  # cesty spravované Cloudflare, robotům odpovídají jinak než prohlížeči
             return None
         if len(self.enq_res) >= self.cfg.resource_max:
             self.res_truncated = True
@@ -1464,7 +1466,7 @@ def _build_cfg(ctx: AuditContext, base: str, max_pages: int, sitemap: list[str])
         max_pages=max(1, int(max_pages)),
         concurrency=max(1, int(opts.get("concurrency") or 4)),
         tpl_cap=int(opts.get("template_cap") or 50),
-        resource_max=int(opts.get("resource_max") or 5000),
+        resource_max=int(opts.get("resource_max") or 2000),
         quick=bool(opts.get("launch_quick", ctx.phase == "launch")),
         exclude=_compile(DEFAULT_EXCLUDE + list(ctx.plan.crawl.get("exclude", []) or [])),
         facets=facets,

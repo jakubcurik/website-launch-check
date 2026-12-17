@@ -55,7 +55,31 @@ def manual_results(ctx: AuditContext, done: set[str]) -> list[Result]:
     return out
 
 
+def aggregate(results: list[Result], limit: int = 3) -> list[Result]:
+    """Víc než `limit` nálezů se stejným ID sloučí do jednoho. Report pak není zahlcený."""
+    groups: dict[str, list[Result]] = {}
+    for x in results:
+        if x.status in ("fail", "warn"):
+            groups.setdefault(x.id, []).append(x)
+    merged_ids = {k for k, v in groups.items() if len(v) > limit}
+    out = [x for x in results if not (x.id in merged_ids and x.status in ("fail", "warn"))]
+    for cid in merged_ids:
+        items = groups[cid]
+        sev_rank = {"critical": 0, "optimal": 1, "nice": 2, "info": 3, "": 4}
+        items.sort(key=lambda x: (0 if x.status == "fail" else 1, sev_rank.get(x.severity, 4)))
+        top = items[0]
+        out.append(Result(
+            id=cid, status=top.status, severity=top.severity, role=top.role, method=top.method,
+            fix=top.fix, note=top.note, source=top.source,
+            msg=f"{len(items)} nálezů. Nejzávažnější: {top.msg}",
+            evidence=top.evidence,
+            data={"items": [{"msg": x.msg, "evidence": x.evidence, "severity": x.severity} for x in items[:50]],
+                  "count": len(items)}))
+    return out
+
+
 def finalize(ctx: AuditContext, results: list[Result]) -> list[Result]:
+    results = aggregate(results)
     seen = set()
     for res in results:
         spec = ctx.plan.checks.get(res.id, {})
