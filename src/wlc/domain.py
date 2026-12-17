@@ -167,7 +167,8 @@ def registered_domain(host: str) -> str:
 
 
 def _site_host(ctx: AuditContext) -> str:
-    host = ctx.options.get("domain") or urlparse(ctx.url).hostname or ctx.host
+    opt = ctx.options.get("domain_name")
+    host = (opt if isinstance(opt, str) and opt else None) or urlparse(ctx.url).hostname or ctx.host
     return host.lower().strip(".")
 
 
