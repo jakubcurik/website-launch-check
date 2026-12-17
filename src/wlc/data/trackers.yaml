@@ -1,0 +1,181 @@
+# Měřicí a reklamní požadavky. Zdroj: docs/spec/generic.md, část 2.
+# url_regex: regex na celou URL požadavku. U Google služeb rozhoduje cesta a parametry,
+#   ne host, protože server-side GTM a Google tag gateway jdou přes doménu webu.
+# id_regex: první skupina = ID účtu nebo značky.
+# consent_param: parametry URL, které nesou stav souhlasu.
+# kind: analytics | ads | cz (české reklamní a srovnávací služby).
+# type: script = načtení knihovny, hit = odeslání dat.
+# legacy: true = zastaralý kód, nález 🟡.
+
+- id: gtm
+  name: Google Tag Manager (loader)
+  url_regex: '/gtm\.js\?(?:.*&)?id=GTM-[A-Z0-9]+'
+  id_regex: '[?&]id=(GTM-[A-Z0-9]+)'
+  kind: analytics
+  type: script
+
+- id: gtag
+  name: Google tag (gtag.js)
+  url_regex: '/gtag/js\?(?:.*&)?id=(?:G|AW|GT|DC)-[A-Z0-9]+'
+  id_regex: '[?&]id=((?:G|AW|GT|DC)-[A-Z0-9]+)'
+  kind: analytics
+  type: script
+
+- id: ga4_hit
+  name: GA4 hit
+  url_regex: '/g/collect\?(?:.*&)?tid=G-[A-Z0-9]+'
+  id_regex: '[?&]tid=(G-[A-Z0-9]+)'
+  consent_param: [gcs, gcd, npa, dma, dma_cps]
+  kind: analytics
+  type: hit
+  note: 'Kopie na stats.g.doubleclick.net/g/collect je pro Google signály a nemá parametr en. Nepočítej ji jako druhé měření. Dávky jdou metodou POST, parametr en je pak v těle.'
+
+- id: gads_remarketing
+  name: Google Ads remarketing
+  url_regex: 'googleads\.g\.doubleclick\.net/pagead/viewthroughconversion/\d+/|google\.[a-z.]+/pagead/1p-user-list/\d+/|google\.com/rmkt/collect/\d+/'
+  id_regex: '/(?:viewthroughconversion|1p-user-list|rmkt/collect)/(\d+)/'
+  consent_param: [gcd, npa, dma, dma_cps]
+  kind: ads
+  type: hit
+  note: 'ID v cestě odpovídá AW-<číslo>.'
+
+- id: gads_ccm
+  name: Google Ads, consent ping
+  url_regex: '(?:www\.)?google\.com/ccm/collect|pagead2\.googlesyndication\.com/ccm/collect'
+  id_regex: '[?&]tid=(AW-\d+)'
+  consent_param: [gcd, npa]
+  kind: ads
+  type: hit
+
+- id: gads_conversion
+  name: Google Ads konverze
+  url_regex: 'googleadservices\.com/pagead/conversion'
+  id_regex: '/conversion/(\d+)'
+  consent_param: [gcs, gcd]
+  kind: ads
+  type: hit
+  note: 'Endpoint je jen ze seznamu technologií, požadavek jsem neověřil.'
+
+- id: meta_pixel_script
+  name: Meta Pixel (skript)
+  url_regex: 'connect\.facebook\.net/[a-zA-Z_]+/fbevents\.js'
+  kind: ads
+  type: script
+
+- id: meta_pixel_config
+  name: Meta Pixel (konfigurace)
+  url_regex: 'connect\.facebook\.net/signals/config/\d+'
+  id_regex: '/config/(\d+)'
+  kind: ads
+  type: script
+  note: 'Spolehlivější důkaz aktivního pixelu je cookie _fbp. Cookie _fbp před souhlasem je nález.'
+
+- id: meta_pixel_hit
+  name: Meta Pixel (hit)
+  url_regex: 'facebook\.com/tr/?\?'
+  id_regex: '[?&]id=(\d+)'
+  kind: ads
+  type: hit
+  note: 'Souhlas řídí fbq("consent", "revoke"|"grant"), v URL není.'
+
+- id: sklik_rc
+  name: Seznam rc.js (Sklik, Zboží)
+  url_regex: 'c\.seznam\.cz/js/rc\.js'
+  kind: cz
+  type: script
+  note: 'Načtení skriptu před souhlasem samo o sobě není chyba.'
+
+- id: sklik_retargeting
+  name: Sklik retargeting
+  url_regex: 'c\.seznam\.cz/retargeting\?'
+  id_regex: '[?&]id=(\d+)'
+  consent_param: [consent]
+  kind: cz
+  type: hit
+  note: 'Parametr consent je povinný od 1. 8. 2024. Hit s consent=1 před souhlasem i hit bez consent jsou chyby.'
+
+- id: seznam_identity
+  name: Seznam identita
+  url_regex: 'h\.seznam\.cz/(?:udid|sid)'
+  kind: cz
+  type: hit
+
+- id: seznam_sem
+  name: Seznam Event Measurement (SEM)
+  url_regex: 'l\.seznam\.cz/sul\.js\?id='
+  id_regex: '[?&]id=([^&]+)'
+  kind: cz
+  type: script
+  note: 'Souhlas přes IAB TCF, nebo SEM("updateConsent", {consent_mode: {...}}).'
+
+- id: heureka_ocm
+  name: Heureka měření konverzí (sdk.js)
+  url_regex: 'heureka\.(?:cz|sk)/ocm/sdk\.js'
+  kind: cz
+  type: script
+
+- id: heureka_harvester
+  name: Heureka měření konverzí (data)
+  url_regex: 'harvester\.ocm\.heureka\.group'
+  kind: cz
+  type: hit
+
+- id: heureka_gtm
+  name: Heureka konverze přes GTM šablonu
+  url_regex: 'europe-west3-heu-one-conv-measure-prod\.cloudfunctions\.net/harvest'
+  kind: cz
+  type: hit
+  note: 'Souhlas je v cookie ocm_consent a v klíči oc v datech.'
+
+- id: heureka_legacy
+  name: Heureka starý konverzní skript
+  url_regex: 'im9\.cz/js/ext/1-roi-async\.js'
+  kind: cz
+  type: script
+  legacy: true
+
+- id: hotjar
+  name: Hotjar / Contentsquare
+  url_regex: 'static\.hotjar\.com/c/hotjar-\d+\.js|static\.hj\.contentsquare\.net/c/csq-\d+\.js'
+  id_regex: '(?:hotjar|csq)-(\d+)\.js'
+  kind: analytics
+  type: script
+
+- id: clarity_script
+  name: Microsoft Clarity (skript)
+  url_regex: 'clarity\.ms/tag/[a-z0-9]+'
+  id_regex: '/tag/([a-z0-9]+)'
+  kind: analytics
+  type: script
+
+- id: clarity_hit
+  name: Microsoft Clarity (hit)
+  url_regex: '[a-z]\.clarity\.ms/collect'
+  kind: analytics
+  type: hit
+
+- id: tiktok_script
+  name: TikTok Pixel (skript)
+  url_regex: 'analytics\.tiktok\.com/i18n/pixel/events\.js\?sdkid='
+  id_regex: 'sdkid=([A-Z0-9]+)'
+  kind: ads
+  type: script
+
+- id: tiktok_hit
+  name: TikTok Pixel (hit)
+  url_regex: 'analytics\.tiktok\.com/api/v2/pixel'
+  kind: ads
+  type: hit
+
+- id: linkedin_script
+  name: LinkedIn Insight (skript)
+  url_regex: 'snap\.licdn\.com/li\.lms-analytics/insight\.min\.js'
+  kind: ads
+  type: script
+
+- id: linkedin_hit
+  name: LinkedIn Insight (hit)
+  url_regex: 'px\.ads\.linkedin\.com/collect'
+  id_regex: '[?&]pid=(\d+)'
+  kind: ads
+  type: hit

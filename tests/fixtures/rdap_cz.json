@@ -1,0 +1,22 @@
+{"objectClassName": "domain", "handle": "example-klient.cz", "ldhName": "example-klient.cz",
+ "events": [{"eventAction": "registration", "eventDate": "2010-05-04T00:00:00+00:00"},
+            {"eventAction": "expiration", "eventDate": "2027-01-04T23:00:00+00:00"},
+            {"eventAction": "last changed", "eventDate": "2024-03-01T10:00:00+00:00"}],
+ "status": ["server transfer prohibited"],
+ "nameservers": [
+  {"objectClassName": "nameserver", "ldhName": "ns.wedos.net", "handle": "ns.wedos.net"},
+  {"objectClassName": "nameserver", "ldhName": "ns.wedos.eu", "handle": "ns.wedos.eu",
+   "ipAddresses": {"v4": ["46.28.104.66"], "v6": ["2a02:2b88:1:4::17"]}}],
+ "secureDNS": {"zoneSigned": true, "delegationSigned": true, "maxSigLife": 1209600},
+ "entities": [
+  {"objectClassName": "entity", "handle": "KLIENT-SRO", "roles": ["registrant"]},
+  {"objectClassName": "entity", "handle": "AGENTURA", "roles": ["administrative"]},
+  {"objectClassName": "entity", "handle": "JAN-NOVAK", "roles": ["administrative"],
+   "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "Jan Novák"],
+                            ["email", {}, "text", "jan@example.cz"]]]},
+  {"objectClassName": "entity", "handle": "REG-WEDOS", "roles": ["registrar"],
+   "vcardArray": ["vcard", [["version", {}, "text", "4.0"], ["fn", {}, "text", "WEDOS Internet, a.s."]]]}],
+ "fred_nsset": {"objectClassName": "fred_nsset", "handle": "NSS:WEDOS:1"},
+ "fred_keyset": {"objectClassName": "fred_keyset", "handle": "AUTO-ABCDEF123",
+                 "dns_keys": [{"flags": 257, "protocol": 3, "algorithm": 13, "publicKey": "AAAA"}]},
+ "rdapConformance": ["rdap_level_0", "fred_version_0"], "port43": "whois.nic.cz"}

@@ -1,0 +1,24 @@
+{
+  "name": "website-launch-check",
+  "description": "Kontrola spuštění webu a e-shopu ve 3 fázích (příprava, den spuštění, po spuštění): doména a DNS, indexace, přesměrování, měření a Consent Mode, render v prohlížeči, procházení webu, rychlost. Profily platforem WordPress, Shoptet a Webflow, rozšiřitelné o profily organizací.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Jakub Čuřík"
+  },
+  "license": "MIT",
+  "keywords": ["launch", "audit", "seo", "ga4", "consent-mode", "dns", "wordpress", "shoptet", "webflow"],
+  "userConfig": {
+    "default_org": {
+      "type": "string",
+      "title": "Výchozí organizace",
+      "description": "ID organizace, pro kterou pracuješ nejčastěji (složka v orgs/ nebo v externí složce organizací). Prázdné = skill vybere podle projektu.",
+      "default": ""
+    },
+    "org_dir": {
+      "type": "string",
+      "title": "Externí složka organizací",
+      "description": "Volitelná cesta ke složce s vlastními organizacemi (každá podsložka má org.yaml a org.md). Soubory zůstanou jen na tvém počítači.",
+      "default": ""
+    }
+  }
+}

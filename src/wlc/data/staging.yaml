@@ -1,0 +1,39 @@
+# Staging a vývojové domény. Zdroj: docs/spec/generic.md, část 5.
+# patterns: regex na host odkazu. Shoda = únik stagingu (dev.staging_leak, links.staging).
+#   Profil platformy a organizace přidají vlastní vzory přes staging_patterns.
+# allowed: regex na host, který není únik, i když odpovídá vzoru (CDN platforem).
+# subdomain_labels: regex na první štítek hostu se stejnou registrovanou doménou jako produkce
+#   (dev.klient.cz u klient.cz). Heuristika z generic.md 5.4.
+
+patterns:
+  - '\.webflow\.io$'
+  - '^\d+\.myshoptet\.com$'
+  - '\.myshopify\.com$'
+  - '\.wixsite\.com$'
+  - '\.squarespace\.com$'
+  - '\.wpengine\.com$'
+  - '\.wpenginepowered\.com$'
+  - '\.kinsta\.cloud$'
+  - '\.vercel\.app$'
+  - '\.netlify\.app$'
+  - '\.pages\.dev$'
+  - '\.workers\.dev$'
+  - '\.ddev\.site$'
+  - '\.lndo\.site$'
+  - '\.(?:local|test|localhost)$'
+  - '^localhost$'
+  - '^\d{1,3}(?:\.\d{1,3}){3}$'
+  - '\.(?:github\.io|herokuapp\.com|onrender\.com|fly\.dev|web\.app|firebaseapp\.com)$'
+  - '\.ngrok(?:-free)?\.(?:io|app)$'
+
+allowed:
+  - '^cdn\.myshoptet\.com$'
+  - '^cdn\.shopify\.com$'
+  - '^static\.golemos\.com$'
+  - '\.s1\.eshop-rychle\.cz$'
+  - '^matomo\.eshop-rychle\.cz$'
+  - '^static\.wixstatic\.com$'
+  - '^static\.parastorage\.com$'
+  - '^static1\.squarespace\.com$'
+
+subdomain_labels: '^(dev|devel|develop|test|testing|stage|staging|stg|preprod|pre-prod|uat|qa|demo|beta|preview|new|novy|old|stary|web2|www2)\d*$'

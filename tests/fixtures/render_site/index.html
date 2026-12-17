@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testovací web pro render</title>
+<style>
+  body { margin: 0; font-family: sans-serif; background: #fff; color: #222; }
+  main { min-height: 1400px; padding: 20px; }
+  #cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; background: #eee; padding: 16px; }
+  footer { background: #000; color: #fff; padding: 30px; }
+  .sig { display: inline-flex; align-items: center; gap: 8px; color: #fff; }
+  @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+</style>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', {ad_storage: 'denied', analytics_storage: 'denied',
+                              ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500});
+  window.google_tag_data = {ics: {usedDefault: true, entries: {
+    ad_storage: {default: false}, analytics_storage: {default: false},
+    ad_user_data: {default: false}, ad_personalization: {default: false}}}};
+  fetch('/g/collect?v=2&tid=G-TEST123&gcs=G100&gcd=13p3p3p2p5l1&en=page_view', {method: 'POST', keepalive: true});
+  function acceptAll() {
+    gtag('consent', 'update', {ad_storage: 'granted', analytics_storage: 'granted',
+                               ad_user_data: 'granted', ad_personalization: 'granted'});
+    for (const k of Object.keys(google_tag_data.ics.entries)) google_tag_data.ics.entries[k].update = true;
+    document.cookie = 'consent_ok=yes; path=/';
+    document.getElementById('cookie-banner').remove();
+    fetch('/g/collect?v=2&tid=G-TEST123&gcs=G111&gcd=13r3r3r2r5l1&en=user_engagement', {method: 'POST'});
+  }
+  setTimeout(() => { brokenFunction(); }, 0);
+</script>
+</head>
+<body>
+<main>
+  <h1>Vítejte na testovacím webu</h1>
+  <p>Obsah stránky.</p>
+  <img src="/chybi.png" alt="chybějící obrázek">
+  <a href="/kontakt.html">Kontakt</a>
+</main>
+<div id="cookie-banner">Používáme cookies.
+  <button type="button" onclick="acceptAll()">Přijmout vše</button>
+</div>
+<footer>
+  <p>Patička webu</p>
+  <a class="sig" href="https://signature.example/?utm_source=test">Web vytvořil
+    <svg width="120" height="30" viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="0" width="80" height="30" fill="#ffffff"/>
+      <rect x="84" y="0" width="36" height="30" fill="#000000"/>
+    </svg>
+  </a>
+</footer>
+</body>
+</html>

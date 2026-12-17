@@ -1,0 +1,31 @@
+{
+ "id": "https://www.example.cz/",
+ "loadingExperience": {
+  "id": "https://www.example.cz/",
+  "metrics": {
+   "CUMULATIVE_LAYOUT_SHIFT_SCORE": {"percentile": 0, "distributions": [{"min": 0, "max": 10, "proportion": 0.98}], "category": "FAST"},
+   "LARGEST_CONTENTFUL_PAINT_MS": {"percentile": 3100, "distributions": [{"min": 0, "max": 2500, "proportion": 0.62}], "category": "AVERAGE"},
+   "INTERACTION_TO_NEXT_PAINT": {"percentile": 180, "distributions": [{"min": 0, "max": 200, "proportion": 0.8}], "category": "FAST"},
+   "FIRST_CONTENTFUL_PAINT_MS": {"percentile": 1900, "category": "AVERAGE"}
+  },
+  "overall_category": "AVERAGE",
+  "initial_url": "https://www.example.cz/"
+ },
+ "originLoadingExperience": {
+  "id": "https://www.example.cz",
+  "metrics": {
+   "LARGEST_CONTENTFUL_PAINT_MS": {"percentile": 2900, "category": "AVERAGE"}
+  },
+  "overall_category": "AVERAGE"
+ },
+ "lighthouseResult": {
+  "finalDisplayedUrl": "https://www.example.cz/",
+  "categories": {"performance": {"id": "performance", "score": 0.72}},
+  "audits": {
+   "largest-contentful-paint": {"id": "largest-contentful-paint", "score": 0.4, "numericValue": 3480.5, "numericUnit": "millisecond", "displayValue": "3.5 s"},
+   "cumulative-layout-shift": {"id": "cumulative-layout-shift", "score": 1, "numericValue": 0, "numericUnit": "unitless", "displayValue": "0"},
+   "total-blocking-time": {"id": "total-blocking-time", "score": 0.8, "numericValue": 210, "numericUnit": "millisecond", "displayValue": "210 ms"},
+   "first-contentful-paint": {"id": "first-contentful-paint", "score": 0.7, "numericValue": 2010.2, "numericUnit": "millisecond", "displayValue": "2.0 s"}
+  }
+ }
+}

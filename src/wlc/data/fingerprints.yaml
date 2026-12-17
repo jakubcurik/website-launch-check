@@ -1,0 +1,153 @@
+# Otisky platforem bez vlastního profilu. Zdroj: docs/spec/generic.md, část 6.
+# Slouží jen pro větu „nejspíš X“ v reportu. Audit poběží jako generic.
+# Signály mají stejný tvar jako detect v profilu: {type, name?, match, weight}.
+# framework: true = framework, ne CMS (report napíše „web postavený na …“).
+#
+# foreign_paths: regex na cestu a query odkazu. Shoda na webu jiné platformy znamená
+# odkaz, který zůstal ze starého webu (kontrola links.foreign_platform_path).
+
+other_platforms:
+  shopify:
+    name: Shopify
+    signals:
+      - {type: header, name: powered-by, match: 'Shopify', weight: 100}
+      - {type: html, match: 'cdn\.shopify\.com', weight: 60}
+      - {type: html, match: 'Shopify\.theme', weight: 60}
+      - {type: cookie, match: '^_shopify_(y|essential)$', weight: 40}
+
+  wix:
+    name: Wix
+    signals:
+      - {type: header, name: x-wix-request-id, match: '.', weight: 100}
+      - {type: meta_generator, match: 'Wix\.com Website Builder', weight: 100}
+      - {type: html, match: 'static\.parastorage\.com', weight: 60}
+
+  squarespace:
+    name: Squarespace
+    signals:
+      - {type: header, name: server, match: 'Squarespace', weight: 100}
+      - {type: html, match: 'static1\.squarespace\.com', weight: 60}
+      - {type: html, match: 'SQUARESPACE_CONTEXT', weight: 60}
+
+  upgates:
+    name: Upgates
+    signals:
+      - {type: cookie, match: '^UPGATES_PHPSESSID$', weight: 100}
+      - {type: html, match: '<meta[^>]+name=["'']web_author["''][^>]+content=["'']UPgates', weight: 80}
+      - {type: html, match: '\bupgates\b', weight: 30}
+      - {type: html, match: 'cdn-upgates\.com', weight: 60}
+
+  eshop_rychle:
+    name: Eshop-rychlé
+    signals:
+      - {type: cookie, match: '^GOLEMOS_MASTER_SESSID$', weight: 100}
+      - {type: html, match: 'static\.golemos\.com', weight: 60}
+      - {type: html, match: '\.s1\.eshop-rychle\.cz', weight: 60}
+
+  shopsys:
+    name: ShopSys
+    signals:
+      - {type: html, match: '<meta[^>]+name=["'']author["''][^>]+content=["'']ShopSys\.cz', weight: 80}
+
+  prestashop:
+    name: PrestaShop
+    signals:
+      - {type: meta_generator, match: 'PrestaShop', weight: 100}
+      - {type: html, match: 'var prestashop', weight: 60}
+      - {type: html, match: '/modules/ps_', weight: 40}
+      - {type: cookie, match: '^PrestaShop-', weight: 60}
+
+  magento:
+    name: Magento / Adobe Commerce
+    signals:
+      - {type: html, match: 'text/x-magento-init', weight: 100}
+      - {type: html, match: 'Magento_', weight: 40}
+      - {type: html, match: '/static/version\d+/', weight: 40}
+      - {type: cookie, match: '^(form_key|mage-messages|mage-cache-storage)$', weight: 60}
+
+  joomla:
+    name: Joomla
+    signals:
+      - {type: meta_generator, match: 'Joomla!', weight: 100}
+      - {type: html, match: '/media/system/', weight: 40}
+      - {type: html, match: '/media/templates/', weight: 40}
+
+  drupal:
+    name: Drupal
+    signals:
+      - {type: header, name: x-generator, match: 'Drupal', weight: 100}
+      - {type: header, name: x-drupal-cache, match: '.', weight: 80}
+      - {type: meta_generator, match: 'Drupal', weight: 100}
+      - {type: html, match: 'drupal-settings-json', weight: 60}
+
+  nextjs:
+    name: Next.js
+    framework: true
+    signals:
+      - {type: header, name: x-powered-by, match: 'Next\.js', weight: 100}
+      - {type: header, name: x-nextjs-cache, match: '.', weight: 80}
+      - {type: html, match: '/_next/static', weight: 60}
+      - {type: html, match: '__NEXT_DATA__|self\.__next_f', weight: 60}
+    note: 'Nový storefront ShopSys používá Next.js. Otisk Next.js ShopSys nevylučuje.'
+
+  nuxt:
+    name: Nuxt
+    framework: true
+    signals:
+      - {type: header, name: x-powered-by, match: 'Nuxt', weight: 100}
+      - {type: html, match: '/_nuxt/', weight: 60}
+      - {type: html, match: 'window\.__NUXT__|__NUXT_DATA__', weight: 60}
+
+  ghost:
+    name: Ghost
+    signals:
+      - {type: meta_generator, match: '^Ghost \d', weight: 100}
+      - {type: header, name: x-ghost-cache-status, match: '.', weight: 80}
+      - {type: html, match: '/content/images/', weight: 30}
+
+foreign_paths:
+  wordpress:
+    - '/wp-content/'
+    - '/wp-includes/'
+    - '/wp-admin/'
+    - '/wp-json/'
+    - '/xmlrpc\.php'
+    - '[?&](?:p|page_id|attachment_id)=\d+'
+  shoptet:
+    - '^/user/(?:documents|shop)/'
+    - '^/action/[A-Za-z]+/'
+    - ':(?:diskuse|wysiwyg)/?$'
+    - '^/ochrana-pristupu/'
+  webflow:
+    - '/\.wf_auth'
+    - '^/(?:401|404)/?$'
+  joomla:
+    - '/index\.php\?option=com_'
+    - '[?&]Itemid=\d+'
+    - '^/component/'
+    - '^/media/system/'
+  drupal:
+    - '^/node/\d+'
+    - '^/taxonomy/term/\d+'
+    - '^/sites/default/files/'
+    - '[?&]q=node'
+  prestashop:
+    - '/index\.php\?(?:.*&)?(?:id_product|id_category|id_cms)=\d+'
+    - '[?&]controller=(?:product|category|cart|order)'
+    - '^/modules/ps_'
+    - '^/img/p/\d'
+  magento:
+    - '/catalog/(?:product|category)/view/id/\d+'
+    - '^/checkout/cart/?'
+    - '^/customer/account/'
+    - '^/media/catalog/product/'
+  shopify:
+    - '^/collections/[^/]+'
+    - '^/cdn/shop/'
+    - '^/cart/add'
+    - '/products/[^/]+\.(?:js|json)$'
+  wix:
+    - '^/_files/ugd/'
+    - '^/copy-of-'
+    - '^/blank(?:-\d+)?/?$'
+    - '^/_api/'

@@ -1,0 +1,17 @@
+# Neutrální organizace. Platí, když žádná jiná organizace neodpovídá složce ani platformě.
+id: obecne
+name: Obecná organizace
+
+detect:
+  paths: []
+  platforms: []
+
+tasks:
+  system: none
+
+storage:
+  kind: local
+  notes: 'Report jde do pracovní složky jako launch-report-<doména>-<datum>.md. Stav projektu je v ~/.cache/website-launch-check/<doména>/.'
+
+crawl:
+  test_contact_domains: [example.com, example.cz, example.org, test.cz, test.com, mailinator.com]

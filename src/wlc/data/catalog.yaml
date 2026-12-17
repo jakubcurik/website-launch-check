@@ -1,0 +1,129 @@
+# Katalog obecných kontrol (vrstva generic).
+# phases: ve kterých fázích kontrola běží (pre = staging a příprava, launch = den spuštění, post = po spuštění).
+# launch: true = patří do rychlé kontroly v den spuštění.
+# when: podmínka (type: eshop, multilang: true).
+# question: text otázky pro člověka u metody manual.
+
+dev.home_status:            {role: dev, severity: critical, method: static, phases: [pre, launch, post], launch: true, title: "Home vrací 200"}
+dev.maintenance_mode:       {role: dev, severity: critical, method: static, phases: [launch, post], launch: true, title: "Web není v režimu údržby, „Již brzy“ ani za heslem"}
+dev.https_enforced:         {role: dev, severity: critical, method: probe, phases: [launch, post], launch: true, title: "HTTP přesměruje na HTTPS"}
+dev.tls_valid:              {role: dev, severity: critical, method: probe, phases: [pre, launch, post], launch: true, title: "Certifikát platí a do expirace zbývá víc než 14 dní"}
+dev.redirect_chain_home:    {role: dev, severity: optimal, method: static, phases: [launch, post], title: "Home má nejvýš 1 přesměrování"}
+dev.status_404:             {role: dev, severity: critical, method: probe, phases: [pre, post], title: "Neexistující URL vrací 404"}
+dev.custom_404:             {role: dev, severity: optimal, method: probe, phases: [pre, post], title: "Stránka 404 je v layoutu webu"}
+dev.no_5xx_sample:          {role: dev, severity: critical, method: static, phases: [pre, post], title: "Žádná URL ze vzorku nevrací 5xx"}
+dev.js_errors:              {role: dev, severity: optimal, method: rendered, phases: [pre, post], title: "Žádné chyby JS v konzoli"}
+dev.failed_requests:        {role: dev, severity: optimal, method: rendered, phases: [pre, post], title: "Všechny soubory stránky se načtou"}
+dev.viewport_meta:          {role: dev, severity: critical, method: static, phases: [pre, post], title: "Meta viewport s width=device-width"}
+dev.layout_visual:          {role: dev, severity: optimal, method: rendered, phases: [pre, post], title: "Layout na desktopu a mobilu není rozbitý (screenshoty pro Clauda)"}
+dev.favicon:                {role: dev, severity: optimal, method: static, phases: [pre, post], title: "Favicon existuje"}
+dev.staging_leak:           {role: dev, severity: critical, method: static, phases: [launch, post], launch: true, title: "HTML neodkazuje na staging"}
+dev.security_headers:       {role: dev, severity: nice, method: static, phases: [post], title: "HSTS a X-Content-Type-Options"}
+dev.captcha:                {role: dev, severity: critical, method: rendered, phases: [pre, launch], title: "Captcha formulářů má klíč pro produkční doménu"}
+dev.cloudflare:             {role: dev, severity: critical, method: probe, phases: [launch, post], title: "Cloudflare bez smyčky přesměrování"}
+dev.footer_signature:       {role: dev, severity: optimal, method: rendered, phases: [pre, launch, post], requires: signature, title: "Podpis dodavatele v patičce je vidět (kontrast loga)"}
+dev.form_recipients:       {role: dev, severity: critical, method: manual, phases: [pre], title: "Formuláře posílají na e-mail klienta", question: "Posílají formuláře na e-mail klienta, ne na testovací adresu? Prošel testovací odeslání každého formuláře?"}
+dev.backups:                {role: dev, severity: critical, method: manual, phases: [launch], title: "Zálohy produkce běží", question: "Běží na produkci pravidelné zálohy (cron, hosting)?"}
+dev.git_repo:               {role: dev, severity: optimal, method: manual, phases: [pre], title: "Projekt má Git repozitář", question: "Má projekt založený Git repozitář s aktuálním kódem?"}
+
+seo.robots_present:         {role: seo, severity: optimal, method: probe, phases: [post], title: "robots.txt existuje"}
+seo.robots_blocks_all:      {role: seo, severity: critical, method: probe, phases: [launch, post], launch: true, title: "robots.txt neblokuje celý web"}
+seo.robots_sitemap_ref:     {role: seo, severity: optimal, method: probe, phases: [post], title: "robots.txt odkazuje na sitemapu"}
+seo.sitemap_present:        {role: seo, severity: critical, method: probe, phases: [launch, post], launch: true, title: "Sitemapa existuje"}
+seo.sitemap_urls_ok:        {role: seo, severity: critical, method: static, phases: [post], title: "URL ze sitemapy vrací 200 bez přesměrování a noindex"}
+seo.sitemap_host_match:     {role: seo, severity: critical, method: static, phases: [launch, post], launch: true, title: "Sitemapa obsahuje produkční doménu a HTTPS"}
+seo.meta_noindex:           {role: seo, severity: critical, method: static, phases: [launch, post], launch: true, title: "Home a vzorek nemají noindex"}
+seo.www_redirect:           {role: seo, severity: critical, method: probe, phases: [launch, post], launch: true, title: "Varianta www / bez www přesměruje 301"}
+seo.trailing_slash:         {role: seo, severity: optimal, method: probe, phases: [post], title: "Lomítko na konci URL je konzistentní"}
+seo.title:                  {role: seo, severity: critical, method: static, phases: [pre, post], title: "Title existuje, 10–70 znaků"}
+seo.title_unique:           {role: seo, severity: optimal, method: crawl, phases: [pre, post], title: "Title jsou unikátní"}
+seo.meta_description:       {role: seo, severity: optimal, method: static, phases: [pre, post], title: "Meta description existuje"}
+seo.description_unique:     {role: seo, severity: nice, method: crawl, phases: [post], title: "Meta description jsou unikátní"}
+seo.h1_single:              {role: seo, severity: optimal, method: static, phases: [pre, post], title: "Právě jedna H1"}
+seo.canonical_present:      {role: seo, severity: optimal, method: static, phases: [pre, post], title: "Canonical existuje"}
+seo.canonical_host_match:   {role: seo, severity: critical, method: static, phases: [launch, post], launch: true, title: "Canonical míří na produkční host"}
+seo.hreflang_valid:         {role: seo, severity: critical, method: static, phases: [post], title: "hreflang: odkaz sám na sebe, zpětné odkazy, x-default"}
+seo.lang_attr:              {role: seo, severity: optimal, method: static, phases: [post], title: "Atribut lang na <html>"}
+seo.og_tags:                {role: seo, severity: optimal, method: static, phases: [post], title: "OG tagy title, description, image"}
+seo.schema_present:         {role: seo, severity: optimal, method: static, phases: [post], title: "Strukturovaná data jdou parsovat"}
+seo.images_alt:             {role: seo, severity: nice, method: static, phases: [post], title: "Obrázky mají alt"}
+seo.rendered_content_match: {role: seo, severity: optimal, method: rendered, phases: [post], title: "Title a H1 jsou ve statickém HTML stejné jako v renderu"}
+seo.cwv_mobile:             {role: seo, severity: optimal, method: probe, phases: [post], title: "PageSpeed: Core Web Vitals na mobilu"}
+seo.gsc_verified:           {role: seo, severity: optimal, method: manual, phases: [launch, post], title: "Search Console: doména ověřená, sitemapa odeslaná", question: "Je doména ověřená v Search Console a sitemapa odeslaná?"}
+seo.redirects_migration:    {role: seo, severity: critical, method: manual, phases: [pre], title: "Staré URL mají přesměrování 301", question: "Jde o redesign nebo migraci? Pokud ano, kde je mapa přesměrování 301 ze starých URL?"}
+
+analytics.measurement_present:     {role: analytics, severity: critical, method: static, phases: [pre, launch, post], launch: true, title: "Stránka obsahuje GA4 nebo GTM"}
+analytics.ga4_in_html:             {role: analytics, severity: info, method: static, phases: [post], title: "GA4 ID v HTML (k ověření vlastníka)"}
+analytics.ga4_hit_sent:            {role: analytics, severity: critical, method: rendered, phases: [launch, post], launch: true, title: "Po souhlasu odejde hit GA4"}
+analytics.duplicate_tags:          {role: analytics, severity: critical, method: rendered, phases: [post], title: "Stejné GA4 ID se neměří dvakrát"}
+analytics.ua_legacy:               {role: analytics, severity: optimal, method: static, phases: [post], title: "Žádný starý UA kód"}
+analytics.cmp_present:             {role: analytics, severity: critical, method: rendered, phases: [pre, post], title: "Web má lištu se souhlasem"}
+analytics.consent_default_denied:  {role: analytics, severity: critical, method: rendered, phases: [pre, post], title: "Před souhlasem se neměří (denied)"}
+analytics.consent_mode_v2:         {role: analytics, severity: critical, method: rendered, phases: [pre, post], title: "Consent Mode v2 (ad_user_data, ad_personalization)"}
+analytics.ga4_owner:               {role: analytics, severity: critical, method: manual, phases: [pre], title: "GA4 patří klientovi", question: "Patří GA4 property {ga4_ids} klientovi, ne testovacímu účtu?"}
+analytics.ga4_links:               {role: analytics, severity: optimal, method: manual, phases: [post], title: "GA4 propojené s GSC a Ads", question: "Je GA4 propojené se Search Console a Google Ads?"}
+analytics.internal_traffic:        {role: analytics, severity: optimal, method: manual, phases: [post], title: "Interní provoz je vyloučený", question: "Jsou v GA4 vyloučené IP adresy dodavatele a klienta?"}
+analytics.retention:               {role: analytics, severity: optimal, method: manual, phases: [post], title: "Uchování dat 14 měsíců", question: "Má GA4 nastavené uchování dat na 14 měsíců?"}
+
+eshop.product_schema:       {role: eshop, severity: optimal, method: static, phases: [post], when: {type: eshop}, title: "Produkt má Product a Offer"}
+eshop.datalayer_ecommerce:  {role: eshop, severity: critical, method: rendered, phases: [post], when: {type: eshop}, title: "Produkt posílá view_item do dataLayer"}
+eshop.test_order:           {role: eshop, severity: critical, method: manual, phases: [launch], when: {type: eshop}, title: "Testovací objednávka a událost purchase", question: "Prošla testovací objednávka a odešla událost purchase s value, currency a items?"}
+eshop.cz_conversions:       {role: eshop, severity: optimal, method: rendered, phases: [post], when: {type: eshop}, title: "Sklik, Heureka a Zboží respektují souhlas"}
+eshop.feeds:                {role: eshop, severity: optimal, method: manual, phases: [launch, post], when: {type: eshop}, title: "Feedy vrací 200 a obsahují produkční URL", question: "Mají srovnávače a Merchant Center nové URL feedů?"}
+
+pm.team_informed:           {role: pm, severity: critical, method: manual, phases: [pre], title: "Tým ví o spuštění", question: "Ví SEO, analytik a PPC specialista o datu spuštění?"}
+pm.access_handover:         {role: pm, severity: critical, method: manual, phases: [launch], title: "Klient má přístupy", question: "Má klient přístupy do GA4, GSC, GTM a Ads, nebo vlastní účty s naším přístupem?"}
+pm.client_account:          {role: pm, severity: optimal, method: manual, phases: [launch], title: "Klient má účet do administrace", question: "Má klient vlastní účet do administrace webu?"}
+pm.password_vault:          {role: pm, severity: optimal, method: manual, phases: [pre, launch], title: "Správce hesel má nové údaje", question: "Jsou přihlašovací údaje k nové doméně, hostingu a administraci ve správci hesel?"}
+
+pre.domain_registrar:       {role: pm, severity: info, method: rdap, phases: [pre], title: "Registrátor a administrativní kontakt domény"}
+pre.domain_expiry:          {role: pm, severity: critical, method: rdap, phases: [pre, post], title: "Do expirace domény zbývá víc než 60 dní"}
+pre.domain_status:          {role: pm, severity: critical, method: rdap, phases: [pre], title: "Stav domény nebrání změně nameserverů"}
+pre.dnssec:                 {role: dev, severity: critical, method: rdap, phases: [pre], title: "DNSSEC: pozor při změně nameserverů"}
+pre.ns_provider:            {role: dev, severity: critical, method: dns, phases: [pre], title: "Kde jsou nameservery a kdo k nim má přístup"}
+pre.dns_snapshot:           {role: dev, severity: info, method: dns, phases: [pre], title: "Snímek DNS záznamů"}
+pre.ttl:                    {role: dev, severity: optimal, method: dns, phases: [pre], title: "TTL měněných záznamů je nejvýš 300 s"}
+pre.mail_records:           {role: dev, severity: critical, method: dns, phases: [pre], title: "MX, SPF, DMARC a DKIM se musí přenést"}
+pre.verification_txt:       {role: dev, severity: optimal, method: dns, phases: [pre], title: "Ověřovací TXT záznamy se musí přenést"}
+pre.caa:                    {role: dev, severity: critical, method: dns, phases: [pre], title: "CAA dovoluje certifikační autoritu serveru"}
+pre.target_ready:           {role: dev, severity: critical, method: probe, phases: [pre], title: "Cílový server vrací nový web pro produkční doménu"}
+pre.old_url_inventory:      {role: seo, severity: critical, method: crawl, phases: [pre], title: "Inventář URL starého webu"}
+pre.redirect_map:           {role: seo, severity: critical, method: static, phases: [pre], title: "Každá stará URL má cíl 301"}
+pre.staging_protected:      {role: seo, severity: critical, method: probe, phases: [pre], title: "Staging nejde indexovat"}
+pre.accounts_access:        {role: pm, severity: critical, method: manual, phases: [pre], title: "Přístupy do měřicích a reklamních účtů", question: "Máme přístup do GA4, GTM, GSC, Ads, Merchant Center, Sklik, Heureka, Zboží a Meta?"}
+pre.third_party_domains:    {role: dev, severity: critical, method: manual, phases: [pre], title: "Služby třetích stran znají produkční doménu", question: "Mají platební brána, dopravci, Google Maps API, reCAPTCHA a odesílání e-mailů povolenou produkční doménu a produkční klíče?"}
+pre.launch_plan:            {role: pm, severity: critical, method: manual, phases: [pre], title: "Plán spuštění", question: "Kdy přesně se spouští, kdo přepíná DNS a kdo je na příjmu?"}
+pre.domain_access:          {role: pm, severity: critical, method: manual, phases: [pre], title: "Přístup k doméně a DNS", question: "Má tým přístup do účtu registrátora a do správy DNS, nebo je domluvené, kdo a kdy změnu udělá?"}
+
+launch.dns_authoritative:   {role: dev, severity: critical, method: dns, phases: [launch], title: "Autoritativní NS vrací nové záznamy"}
+launch.dns_propagation:     {role: dev, severity: optimal, method: dns, phases: [launch], title: "Veřejné resolvery vrací nové záznamy"}
+launch.mail_unchanged:      {role: dev, severity: critical, method: dns, phases: [launch, post], title: "Poštovní záznamy se nezměnily"}
+launch.verification_kept:   {role: dev, severity: optimal, method: dns, phases: [launch, post], title: "Ověřovací TXT zůstaly"}
+launch.old_urls_redirect:   {role: seo, severity: critical, method: probe, phases: [launch], title: "Vzorek starých URL vrací 301 na cíl"}
+launch.staging_redirect:    {role: seo, severity: critical, method: probe, phases: [launch, post], title: "Staging přesměruje na produkci"}
+
+post.old_urls_all:          {role: seo, severity: critical, method: probe, phases: [post], title: "Všechny staré URL vrací 301 na cíl"}
+post.gsc_errors:            {role: seo, severity: optimal, method: manual, phases: [post], title: "GSC nehlásí nárůst chyb", question: "Hlásí Search Console po spuštění nárůst 404 nebo chyb serveru?"}
+post.ga4_flow:              {role: analytics, severity: critical, method: manual, phases: [post], title: "GA4 dostává data", question: "Dostává GA4 data a neklesla návštěvnost o víc než 30 % proti týdnu před spuštěním?"}
+
+links.internal_broken:      {role: dev, severity: critical, method: crawl, phases: [pre, post], title: "Interní odkazy nevedou na 4xx/5xx"}
+links.internal_redirect:    {role: seo, severity: optimal, method: crawl, phases: [pre, post], title: "Interní odkazy nevedou přes přesměrování"}
+links.redirect_chain:       {role: seo, severity: critical, method: crawl, phases: [post], title: "Cíle nemají řetěz ani smyčku přesměrování"}
+links.to_noindex:           {role: seo, severity: optimal, method: crawl, phases: [post], title: "Odkazy nevedou na noindex ani zakázané stránky"}
+links.anchor_missing:       {role: dev, severity: nice, method: crawl, phases: [post], title: "Kotvy existují"}
+links.placeholder:          {role: dev, severity: optimal, method: crawl, phases: [pre, post], title: "Žádné prázdné odkazy href=\"#\""}
+links.old_domain:           {role: seo, severity: critical, method: crawl, phases: [pre, post], title: "Žádné odkazy na starou doménu"}
+links.old_url_unmapped:     {role: seo, severity: critical, method: crawl, phases: [post], title: "Odkazy na staré URL mají 301"}
+links.foreign_platform_path: {role: seo, severity: optimal, method: crawl, phases: [pre, post], title: "Žádné URL ve tvaru jiné platformy"}
+links.staging:              {role: dev, severity: critical, method: crawl, phases: [post], title: "Žádné odkazy a zdroje na staging"}
+links.http_own:             {role: dev, severity: optimal, method: crawl, phases: [post], title: "Žádné odkazy na http:// verzi webu"}
+links.resource_broken:      {role: dev, severity: critical, method: crawl, phases: [pre, post], title: "Obrázky, CSS, JS a soubory se načtou"}
+links.resource_mixed:       {role: dev, severity: critical, method: crawl, phases: [post], title: "Žádný smíšený obsah"}
+links.resource_external_upload: {role: dev, severity: optimal, method: crawl, phases: [post], title: "Obrázky nejsou z cizího nebo starého úložiště"}
+links.external_broken:      {role: seo, severity: optimal, method: crawl, phases: [post], title: "Externí odkazy fungují"}
+links.external_blocked:     {role: seo, severity: nice, method: crawl, phases: [post], title: "Externí odkazy blokované ochranou proti robotům"}
+links.orphan:               {role: seo, severity: optimal, method: crawl, phases: [post], title: "Na URL ze sitemapy vede odkaz"}
+links.not_in_sitemap:       {role: seo, severity: optimal, method: crawl, phases: [post], title: "Indexovatelné stránky jsou v sitemapě"}
+links.depth:                {role: seo, severity: nice, method: crawl, phases: [post], title: "Stránky jsou nejvýš 4 kliknutí od home"}
+content.placeholder_text:   {role: dev, severity: critical, method: crawl, phases: [pre, post], title: "Žádný lorem ipsum ani TODO"}
+content.test_contacts:      {role: dev, severity: critical, method: crawl, phases: [pre, post], title: "Žádné testovací e-maily a telefony"}

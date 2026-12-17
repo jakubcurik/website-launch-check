@@ -1,0 +1,33 @@
+# Dekodér parametrů gcs a gcd (Google Consent Mode). Zdroj: docs/spec/generic.md, část 3.
+# Google parametry nedokumentuje do detailu. Konečný arbitr je Tag Assistant.
+
+gcs:
+  # Formát G1xy: x = ad_storage, y = analytics_storage. 1 = granted, 0 = denied, - = nenastaveno.
+  regex: '^G1([01-])([01-])$'
+  groups: [ad_storage, analytics_storage]
+  values: {'1': granted, '0': denied, '-': unset}
+  missing: 'Consent Mode pro tento hit neběží.'
+
+gcd:
+  # Písmena pro 4 typy souhlasu jsou na indexech 2, 4, 6 a 8 (od nuly).
+  # Ostatní znaky jsou oddělovače nebo nedokumentované příznaky. Skript je ignoruje.
+  positions:
+    2: ad_storage
+    4: analytics_storage
+    6: ad_user_data
+    8: ad_personalization
+  # Řádek = výchozí stav (default), sloupec = aktualizace (update). null = chybí.
+  letters:
+    l: {default: null,    update: null,    state: unset}
+    m: {default: null,    update: denied,  state: denied}
+    n: {default: null,    update: granted, state: granted}
+    p: {default: denied,  update: null,    state: denied}
+    q: {default: denied,  update: denied,  state: denied}
+    r: {default: denied,  update: granted, state: granted}
+    t: {default: granted, update: null,    state: granted}
+    u: {default: granted, update: denied,  state: denied}
+    v: {default: granted, update: granted, state: granted}
+  # Velké písmeno na pozici typu: převeď na malé a výsledek označ jako nejistý.
+  uppercase: uncertain
+  # Neznámý znak na pozici typu: stav error, ne fail.
+  unknown: error

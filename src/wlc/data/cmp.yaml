@@ -1,0 +1,227 @@
+# Katalog lišt se souhlasem (CMP). Zdroj: docs/spec/generic.md, část 1.
+# detect.script: regex na URL načteného skriptu.
+# detect.global: názvy globálních objektů v window.
+# detect.dom: CSS selektor kořene lišty.
+# accept: selektory tlačítka „přijmout vše“, zkouší se v pořadí.
+# api: JS volání pro přijetí souhlasu (jen kde ho spec uvádí jako ověřené).
+# cookie: cookie nebo úložiště se souhlasem (regex na název).
+# consent_mode_v2: yes = lišta posílá Consent Mode v2 sama, template = jen přes šablonu v GTM,
+#   no = jen ruční kód, custom = vlastní řešení platformy.
+# verified: false = selektor jsem neověřil kliknutím.
+
+# Záložní hledání tlačítka podle textu (generic.md 1.3). Hledá se ve viditelných
+# button, a[role=button] a [role=button], bez rozlišení velikosti písmen.
+text_fallback: '^\s*(přijmout( vše| všechny( cookies)?)?|souhlasím( se vším)?|povolit (vše|všechny( cookies)?)|rozumím a přijímám|prijať všetko|súhlasím|accept( all( cookies)?)?|allow all( cookies)?|i agree|agree|alle akzeptieren|alle zulassen|tout accepter)\s*$'
+
+cmps:
+  - id: cookiebot
+    name: Cookiebot
+    detect:
+      script: 'consent\.cookiebot\.(com|eu)/uc\.js|consentcdn\.cookiebot\.com'
+      global: [Cookiebot]
+      dom: '#CybotCookiebotDialog'
+    accept:
+      - '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll'
+      - '#CybotCookiebotDialogBodyButtonAccept'
+      - '#CybotCookiebotDialogBodyLevelButtonAccept'
+    api: 'Cookiebot.submitCustomConsent(true, true, true)'
+    cookie: '^CookieConsent$'
+    consent_mode_v2: 'yes'
+
+  - id: cookieyes
+    name: CookieYes
+    detect:
+      script: 'cdn-cookieyes\.com/client_data/'
+      global: [getCkyConsent]
+      dom: '.cky-consent-container'
+    accept:
+      - '.cky-consent-container [data-cky-tag="accept-button"]'
+    cookie: '^cookieyes-consent$'
+    consent_mode_v2: 'yes'
+    note: 'Cookie vznikne hned při načtení. Rozhoduje obsah, ne existence.'
+
+  - id: complianz
+    name: Complianz (WordPress)
+    detect:
+      script: '/wp-content/plugins/complianz-gdpr/'
+      global: [complianz, cmplz_set_cookie]
+      dom: '#cmplz-cookiebanner-container'
+    accept:
+      - '.cmplz-cookiebanner .cmplz-accept'
+    cookie: '^cmplz_(banner-status|statistics|marketing|preferences)$'
+    consent_mode_v2: 'yes'
+
+  - id: onetrust
+    name: OneTrust
+    detect:
+      script: 'cdn\.cookielaw\.org/scripttemplates/otSDKStub\.js'
+      global: [OneTrust, OnetrustActiveGroups]
+      dom: '#onetrust-banner-sdk, #onetrust-consent-sdk'
+    accept:
+      - '#onetrust-accept-btn-handler'
+    cookie: '^(OptanonConsent|OptanonAlertBoxClosed|eupubconsent-v2)$'
+    consent_mode_v2: 'yes'
+    tcf: true
+
+  - id: didomi
+    name: Didomi
+    detect:
+      script: 'sdk\.privacy-center\.org/'
+      global: [Didomi]
+      dom: '#didomi-host'
+    accept:
+      - '#didomi-notice-agree-button'
+    api: 'Didomi.setUserAgreeToAll()'
+    cookie: '^(euconsent-v2|didomi_dcs|didomi_token)$'
+    consent_mode_v2: 'yes'
+    tcf: true
+
+  - id: usercentrics_v2
+    name: Usercentrics v2
+    detect:
+      script: 'app\.usercentrics\.eu/browser-ui/latest/loader\.js'
+      global: [UC_UI]
+      dom: '#usercentrics-root'
+    accept:
+      - '[data-testid="uc-accept-all-button"]'
+    api: 'UC_UI.acceptAllConsents()'
+    cookie: 'localStorage:uc_settings'
+    consent_mode_v2: 'yes'
+    verified: false
+    note: 'Selektor není ověřený. Přednost má API.'
+
+  - id: usercentrics_v3
+    name: Usercentrics v3
+    detect:
+      script: 'web\.cmp\.usercentrics\.eu/ui/loader\.js'
+      global: [__ucCmp]
+      dom: 'aside#usercentrics-cmp-ui'
+    accept:
+      - '#usercentrics-cmp-ui [data-action-type="accept"]'
+    api: '__ucCmp.acceptAllConsents().then(() => __ucCmp.saveConsents("EXPLICIT"))'
+    cookie: 'localStorage:(ucData|ucString)'
+    consent_mode_v2: 'yes'
+    note: 'Lišta je v otevřeném shadow DOM. Playwright ho prochází sám.'
+
+  - id: iubenda
+    name: Iubenda
+    detect:
+      script: 'cdn\.iubenda\.com/cs/iubenda_cs\.js|cs\.iubenda\.com'
+      global: [_iub]
+      dom: '#iubenda-cs-banner'
+    accept:
+      - '.iubenda-cs-accept-btn'
+    cookie: '^_iub_cs-'
+    consent_mode_v2: 'yes'
+
+  - id: cookie_script
+    name: Cookie Script
+    detect:
+      script: 'cdn\.cookie-script\.com/s/'
+      global: [CookieScript]
+      dom: '#cookiescript_injected'
+    accept:
+      - '#cookiescript_accept'
+    cookie: '^CookieScriptConsent$'
+    consent_mode_v2: 'yes'
+    note: 'Cookie vznikne hned při načtení. Rozhoduje obsah, ne existence.'
+
+  - id: termly
+    name: Termly
+    detect:
+      script: 'app\.termly\.io/(resource-blocker/|embed)'
+      global: [Termly]
+      dom: '#termly-code-snippet-support'
+    accept:
+      - '[data-tid="banner-accept"]'
+    cookie: 'localStorage:TERMLY_API_CACHE'
+    consent_mode_v2: 'yes'
+
+  - id: klaro
+    name: Klaro
+    detect:
+      script: 'klaro\.js|api\.kiprotect\.com'
+      global: [klaro, klaroConfig]
+      dom: '.klaro'
+    accept:
+      - '.klaro .cookie-notice .cm-btn-success'
+      - '.klaro .cm-btn-accept-all'
+    cookie: '^klaro$'
+    consent_mode_v2: template
+    note: 'Název cookie jde změnit.'
+
+  - id: borlabs
+    name: Borlabs Cookie (WordPress)
+    detect:
+      script: '/wp-content/plugins/borlabs-cookie/'
+      global: [BorlabsCookie]
+      dom: '#BorlabsCookieBox, .brlbs-cmpnt-dialog'
+    accept:
+      - '.brlbs-btn-accept-all'
+      - 'a[data-cookie-accept-all]'
+    cookie: '^borlabs-cookie$'
+    consent_mode_v2: 'yes'
+    note: 'Consent Mode v2 až od verze 3.0.'
+
+  - id: real_cookie_banner
+    name: Real Cookie Banner (WordPress)
+    detect:
+      script: '/wp-content/plugins/real-cookie-banner/'
+      global: [consentApi, realCookieBanner]
+      dom: 'div[consent-skip-blocker="1"]'
+    accept:
+      - 'div[consent-skip-blocker="1"] a[role="button"][id]'
+    cookie: '^real_cookie_banner-'
+    consent_mode_v2: 'yes'
+    tcf: true
+    note: 'Třídy jsou hashované. Tlačítko „přijmout“ je jediný odkaz s id. S user agentem HeadlessChrome lišta nevykreslí tlačítka.'
+
+  - id: orestbida_v2
+    name: cookieconsent v2 (orestbida)
+    detect:
+      script: 'orestbida/cookieconsent|cookieconsent\.js'
+      global: [initCookieConsent]
+      dom: '#cc--main, #cc_div'
+    accept:
+      - '#c-p-bn'
+      - '#s-all-bn'
+    cookie: '^cc_cookie$'
+    consent_mode_v2: 'no'
+    note: 'Globál initCookieConsent mají i Shoptet a SA platformy s vlastní lištou. Rozhoduje kořen v DOM.'
+
+  - id: orestbida_v3
+    name: cookieconsent v3 (orestbida)
+    detect:
+      script: 'vanilla-cookieconsent@3'
+      global: [CookieConsent]
+      dom: '#cc-main'
+    accept:
+      - '#cc-main .cm__btn[data-role="all"]'
+    api: 'CookieConsent.acceptCategory("all")'
+    cookie: '^cc_cookie$'
+    consent_mode_v2: 'no'
+
+  - id: google_cmp
+    name: Google CMP (Funding Choices)
+    detect:
+      script: 'fundingchoicesmessages\.google\.com/'
+      global: [googlefc, __tcfapi]
+      dom: '.fc-consent-root'
+    accept:
+      - '.fc-cta-consent'
+    cookie: '^(FCCDCF|FCNEC)$'
+    consent_mode_v2: 'yes'
+    tcf: true
+
+  - id: shoptet
+    name: Shoptet (vestavěná lišta)
+    detect:
+      script: ''
+      global: [shoptet]
+      dom: '.js-siteCookies, [data-testid="cookiesPopup"]'
+    accept:
+      - '[data-testid="buttonCookiesAccept"]'
+      - '.js-cookiesConsentSubmit[value="all"]'
+    cookie: '^CookiesConsent$'
+    consent_mode_v2: custom
+    note: 'Lišta je přímo v HTML. Do dataLayer zapíše objekt cookie_consent.'
